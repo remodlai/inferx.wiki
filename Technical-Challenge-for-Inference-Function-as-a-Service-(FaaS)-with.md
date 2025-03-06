@@ -1,0 +1,1 @@
+Function as a Service (FaaS) are popular architectures for CPU-based computation. These models allow developers to execute code in response to specific events without provisioning or maintaining servers, enabling flexible and efficient resource management.
