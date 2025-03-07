@@ -1,4 +1,4 @@
-The inferX platform showcases its capabilities through a comprehensive demonstration, highlighting its efficiency in GPU utilization and rapid deployment.
+The inferX platform showcases its capabilities through a comprehensive [demonstration](https://inferx.net), highlighting its efficiency in GPU utilization and rapid deployment.
 
 ## Environment Setup
 
