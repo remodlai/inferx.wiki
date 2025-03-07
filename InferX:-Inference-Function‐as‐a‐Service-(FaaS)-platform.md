@@ -2,7 +2,7 @@ Function-as-a-Service (FaaS) has revolutionized CPU-based on-demand resource all
 
 - **Cold Start Latency:** The time required to initialize GPU resources and load models can lead to unacceptable delays in processing inference requests. [Learn more](https://github.com/inferx-net/inferx/wiki/Challenges-in-Implementing-GPU%E2%80%90Based-Inference-FaaS:-Cold-Start-Latency)
 
-- **Resource and Security Isolation:** Ensuring that multiple tenants can securely and efficiently share GPU resources without interference is complex. [Learn more](https://github.com/inferx-net/inferx/wiki/Resource-and-Security-Isolation-Challenge-in-Implementing-GPU%E2%80%90Based-Inference-FaaS)
+- **Resource and Security Isolation:** Ensuring that multiple tenants can securely and efficiently share GPU resources without interference is complex. [Learn more](hhttps://github.com/inferx-net/inferx/wiki/Challenges-in-Implementing-GPU%E2%80%90Based-Inference-FaaS:-Resource-and-Security-Isolation)
 
 - **Current Landscape and Limitations:** Many serverless inference platforms claim to offer GPU-based solutions. However, due to the challenges mentioned, many resort to pre-provisioning GPU resources to ensure low-latency responses, leading to suboptimal resource utilization and increased costs. [Learn more](https://github.com/inferx-net/inferx/wiki/Serverless-Inference-Solutions:-Current-Landscape-and-Limitations)
 
