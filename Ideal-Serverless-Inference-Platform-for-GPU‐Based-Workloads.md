@@ -1,4 +1,3 @@
-# Ideal Serverless Inference Platform for GPU Workloads
 
 An ideal serverless inference platform for GPU workloads must overcome several critical challenges, including GPU cold start latency, cost efficiency, and robust resource and security isolation. Below are the key characteristics and design goals for such a platform:
 
