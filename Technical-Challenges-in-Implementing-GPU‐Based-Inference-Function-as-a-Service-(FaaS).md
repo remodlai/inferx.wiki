@@ -3,8 +3,10 @@ Deploying inference workloads on GPUs often results in low utilization rates, pr
 Function as a Service (FaaS) has emerged as a popular paradigm for CPU-based computations, allowing service providers to allocate compute resources on-demand, thereby improving utilization. Applying FaaS principles to GPU-based inference could theoretically bolster GPU utilization; however, several challenges impede this transition.
 
 # Challenges with Applying FaaS to GPU-Based Inference:
-## Cold Start Latency: Inference services are typically interactive, necessitating low response times to ensure a seamless user experience. Cold start latency for GPU-based inference instances can range from 10 seconds to several minutes, rendering them unsuitable for applications requiring prompt responses.
-## Warm Start Limitations: In CPU-based FaaS, warm start techniques retain execution instances in system memory after request completion, allowing immediate handling of subsequent requests. Applying this approach to GPU-based inference would involve keeping model data in GPU VRAM, effectively binding the GPU to a specific model and preventing it from processing other inferences. Consequently, traditional warm start strategies are not directly applicable to GPU-based inference.
+## Cold Start Latency: 
+Inference services are typically interactive, necessitating low response times to ensure a seamless user experience. Cold start latency for GPU-based inference instances can range from 10 seconds to several minutes, rendering them unsuitable for applications requiring prompt responses.
+## Warm Start Limitations: 
+In CPU-based FaaS, warm start techniques retain execution instances in system memory after request completion, allowing immediate handling of subsequent requests. Applying this approach to GPU-based inference would involve keeping model data in GPU VRAM, effectively binding the GPU to a specific model and preventing it from processing other inferences. Consequently, traditional warm start strategies are not directly applicable to GPU-based inference.
 
 
 # Reducing Cold Start Latency:
