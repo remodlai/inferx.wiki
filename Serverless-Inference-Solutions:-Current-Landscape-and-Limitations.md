@@ -1,3 +1,5 @@
+Several companies and platforms offer serverless inference solutions today, but they often work around GPU cold start limitations through compromises like pre-provisioning, warm pools, or hybrid approaches. Below is an overview of current offerings and their trade-offs:
+
 
 ## 1. Cloud Provider Offerings
 
