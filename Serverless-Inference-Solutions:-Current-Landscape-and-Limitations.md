@@ -61,7 +61,7 @@ Several companies and platforms offer serverless inference solutions today, but 
 
 ## Key Limitations in Today’s Market
 1. **Cold Start vs. Cost**: True "pay-per-request" GPU serverless is rare.
-2. **GPU Utilization**: Stuck at **30–50%** (vs. 80%+ for CPU FaaS).
+2. **GPU Utilization**: Stuck at **10–30%** (vs. 80%+ for CPU FaaS).
 3. **Large Model Support**: Multi-GPU inference (e.g., 70B+ LLMs) lacks serverless options.
 
 ---
