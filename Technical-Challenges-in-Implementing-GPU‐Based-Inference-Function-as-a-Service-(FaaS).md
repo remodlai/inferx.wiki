@@ -11,13 +11,19 @@ In CPU-based FaaS, warm start techniques retain execution instances in system me
 
 # Reducing Cold Start Latency:
 To make GPU-based FaaS viable, it's crucial to reduce cold start latency to acceptable levels, ideally under 5 seconds, as per industry standards. Key components contributing to cold start latency include:
-## Container Startup Time: This phase involves several stages:
-### Namespace and Cgroup Initialization: Setting up isolated environments for the container.
-### Container Image Preparation: Retrieving and extracting the container image to establish the filesystem. Image retrieval can be time-consuming, especially if downloading from a central registry. Pre-downloading images locally can mitigate this delay, potentially reducing startup time to approximately 100 milliseconds.
-### Network Setup: Configuring network interfaces and assigning IP addresses.
+## Container Startup Time: 
+This phase involves several stages:
+### Namespace and Cgroup Initialization: 
+Setting up isolated environments for the container.
+### Container Image Preparation: 
+Retrieving and extracting the container image to establish the filesystem. Image retrieval can be time-consuming, especially if downloading from a central registry. Pre-downloading images locally can mitigate this delay, potentially reducing startup time to approximately 100 milliseconds.
+### Network Setup: 
+Configuring network interfaces and assigning IP addresses.
 
-## Model loading latency: For LLM model, before models can process user inference requests, model data has to be loaded into the GPU. The model loading latency depends on storage to GPU bandwidth. 
-## Inference framework start latency: in industry production environment, the inference normally be based on some inference framework to improve performance such as vLLM. The framework start has latency.
+## Model loading latency: 
+For LLM model, before models can process user inference requests, model data has to be loaded into the GPU. The model loading latency depends on storage to GPU bandwidth. 
+## Inference framework start latency: 
+in industry production environment, the inference normally be based on some inference framework to improve performance such as vLLM. The framework start has latency.
 
 The Model loading latency has been well researched in the industry and academia. For example, [run.ai(https://www.run.ai/blog/how-to-contain-the-cold-start-challenge-in-ai-inference-with-efficient-model-loading) ](https://www.run.ai/blog/how-to-contain-the-cold-start-challenge-in-ai-inference-with-efficient-model-loading)propose a Run:ai Model sStreamer makes model loading 6x faster. [ServerlessLLM](https://www.usenix.org/conference/osdi24/presentation/fu)(https://www.usenix.org/conference/osdi24/presentation/fu) loads models from RAID0 SSD to GPU with directIO and achieves 12 GB/s throughput.  
 
