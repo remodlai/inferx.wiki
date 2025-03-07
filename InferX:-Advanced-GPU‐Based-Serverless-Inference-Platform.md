@@ -1,4 +1,4 @@
-
+# inferX: Advanced GPU-Based Serverless Inference Platform
 
 inferX is an Inference Function as a Service (FaaS) platform engineered to optimize GPU-based serverless inference. It addresses critical challenges in GPU utilization and multitenant resource sharing through innovative solutions:
 
@@ -8,7 +8,7 @@ inferX is an Inference Function as a Service (FaaS) platform engineered to optim
 
 - **On-Demand GPU Provisioning:** inferX dynamically allocates GPU resources upon incoming requests, during failovers, or when scaling out, eliminating the need for pre-provisioned GPUs.
 
-- **Ultra-Fast Cold Start:** By overcoming cold start challenges, inferX achieves cold start times under 5 seconds. Demonstrations have shown cold starts of under 2 seconds for dual GPU 12B models.
+- **Ultra-Fast Cold Start:** By overcoming cold start challenges, inferX achieves cold start times under 5 seconds. Demonstrations have shown cold starts of under 2 seconds for dual GPU 12B models. :contentReference[oaicite:0]{index=0}
 
 - **Cost Efficiency:** Optimized GPU utilization leads to up to 90% usage rates, resulting in up to 80% savings in inference costs.
 
@@ -19,3 +19,5 @@ inferX is an Inference Function as a Service (FaaS) platform engineered to optim
 - **Performance Integrity:** These isolation strategies ensure that one tenant's workload does not interfere with another's, maintaining consistent performance across multitenant environments.
 
 By integrating these features, inferX sets a new standard in GPU-based serverless inference, delivering high performance, secure multitenancy, and cost-effective AI services.
+
+For more information and to see inferX in action, visit the [inferX Demo](https://inferx.net).
