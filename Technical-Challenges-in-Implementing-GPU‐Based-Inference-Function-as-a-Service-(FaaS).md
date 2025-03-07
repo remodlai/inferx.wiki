@@ -11,7 +11,7 @@ In CPU-based FaaS, warm start techniques retain execution instances in system me
 ## Reducing Cold Start Latency:
 To make GPU-based FaaS viable, it's crucial to reduce cold start latency to acceptable levels, ideally under 5 seconds, as per industry standards. Key components contributing to cold start latency include:
 1. Container Startup Time: 
-This phase involves several stages:
+This phase involves a few stages:
 * Namespace and Cgroup Initialization: 
 Setting up isolated environments for the container.
 * Container Image Preparation: 
