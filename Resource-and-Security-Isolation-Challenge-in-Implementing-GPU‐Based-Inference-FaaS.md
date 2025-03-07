@@ -1,4 +1,3 @@
-# Resource and Security Isolation Challenge in Implementing GPU‐Based Inference FaaS
 
 In multi-tenant serverless inference environments, robust isolation is critical to both performance and security. While traditional CPU-based FaaS platforms can rely on well-established isolation techniques such as cgroups for resource management and VPCs for network isolation, these mechanisms fall short when applied to GPUs. GPU-based inference presents unique challenges that demand additional isolation strategies.
 
