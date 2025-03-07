@@ -1,5 +1,3 @@
-# inferX: Advanced GPU-Based Serverless Inference Platform
-
 inferX is an Inference Function as a Service (FaaS) platform engineered to optimize GPU-based serverless inference. It addresses critical challenges in GPU utilization and multitenant resource sharing through innovative solutions:
 
 ## Key Features
