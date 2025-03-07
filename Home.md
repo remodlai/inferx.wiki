@@ -4,10 +4,14 @@ Function-as-a-Service (FaaS) has revolutionized CPU-based on-demand resource all
 
 - **Resource and Security Isolation:** Ensuring that multiple tenants can securely and efficiently share GPU resources without interference is complex. [Learn more](https://github.com/inferx-net/inferx/wiki/Challenges-in-Implementing-GPU%E2%80%90Based-Inference-FaaS:-Resource-and-Security-Isolation)
 
+Addressing these challenges is crucial for the evolution of GPU-based serverless inference platforms, enabling them to deliver on-demand, scalable, and cost-effective AI services.
 
 Many serverless inference platforms claim to offer GPU-based solutions. However, due to the challenges mentioned, many resort to pre-provisioning GPU resources to ensure low-latency responses, leading to suboptimal resource utilization and increased costs. [Learn more](https://github.com/inferx-net/inferx/wiki/Serverless-Inference-Solutions:-Current-Landscape-and-Limitations)
 
 To enhance GPU utilization and reduce inference costs, an ideal serverless inference platform should aim for zero GPU usage when idle and cold start latency under 5 seconds. [Learn more](https://github.com/inferx-net/inferx/wiki/Ideal-Serverless-Inference-Platform-for-GPU%E2%80%90Based-Workloads)
 
-Addressing these challenges is crucial for the evolution of GPU-based serverless inference platforms, enabling them to deliver on-demand, scalable, and cost-effective AI services.
+InferX is an Inference Function as a Service (FaaS) platform engineered to optimize GPU-based serverless inference. It addresses critical challenges in GPU utilization and multitenant resource sharing through innovative solutions. [Learn more](https://github.com/inferx-net/inferx/wiki/InferX:-Advanced-GPU%E2%80%90Based-Serverless-Inference-Platform)
+
+The inferX platform showcases its capabilities through a comprehensive [demonstration](https://inferx.net), highlighting its efficiency in GPU utilization and rapid deployment. [Learn more](https://github.com/inferx-net/inferx/wiki/InferX-Demo-Overview)
+
 
