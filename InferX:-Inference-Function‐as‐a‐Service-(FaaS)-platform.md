@@ -1,5 +1,3 @@
-# Challenges in Implementing GPU-Based Inference Function-as-a-Service (FaaS)
-
 Function-as-a-Service (FaaS) has revolutionized CPU-based on-demand resource allocation, offering scalable and efficient computing solutions. However, extending FaaS paradigms to GPU-based inference platforms presents significant challenges, primarily due to:
 
 1. **Cold Start Latency:** The time required to initialize GPU resources and load models can lead to unacceptable delays in processing inference requests.
