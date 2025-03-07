@@ -12,9 +12,9 @@ inferX is an Inference Function as a Service (FaaS) platform engineered to optim
 
 - **Cost Efficiency:** Optimized GPU utilization leads to up to 90% usage rates, resulting in up to 80% savings in inference costs.
 
-### 2. Secure Multitenant GPU Sharing
+### 2. Multitenant GPU Sharing
 
-- **Advanced Isolation Mechanisms:** Beyond traditional CPU-based isolation methods like cgroups and Virtual Private Clouds (VPCs), inferX implements GPU-specific isolation techniques, including virtual GPU memory (vRAM) isolation and NCCL (NVIDIA Collective Communications Library) isolation.
+- **Advanced Isolation Mechanisms:** InferX solves the [isolation challenges](hhttps://github.com/inferx-net/inferx/wiki/Challenges-in-Implementing-GPU%E2%80%90Based-Inference-FaaS:-Resource-and-Security-Isolation). Beyond traditional CPU-based isolation methods like cgroups and Virtual Private Clouds (VPCs), inferX implements GPU-specific isolation techniques, including virtual GPU memory (vRAM) isolation and NCCL (NVIDIA Collective Communications Library) isolation.
 
 - **Performance Integrity:** These isolation strategies ensure that one tenant's workload does not interfere with another's, maintaining consistent performance across multitenant environments.
 
