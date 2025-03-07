@@ -9,11 +9,19 @@ The 2 major challenges are as below.
 
 Addressing these challenges is crucial for the evolution of GPU-based serverless inference platforms, enabling them to deliver on-demand, scalable, and cost-effective AI services.
 
+## Current Landscape and Limitations
+
 Many serverless inference platforms claim to offer GPU-based solutions. However, due to the challenges mentioned, many resort to pre-provisioning GPU resources to ensure low-latency responses, leading to suboptimal resource utilization and increased costs. [Learn more](https://github.com/inferx-net/inferx/wiki/Serverless-Inference-Solutions:-Current-Landscape-and-Limitations)
+
+## Ideal Serverless Inference Platform
 
 To enhance GPU utilization and reduce inference costs, an ideal serverless inference platform should aim for zero GPU usage when idle and cold start latency under 5 seconds. [Learn more](https://github.com/inferx-net/inferx/wiki/Ideal-Serverless-Inference-Platform-for-GPU%E2%80%90Based-Workloads)
 
+## InferX Platform
+
 InferX is an Inference Function as a Service (FaaS) platform engineered to optimize GPU-based serverless inference. It addresses critical challenges in GPU utilization and multitenant resource sharing through innovative solutions. [Learn more](https://github.com/inferx-net/inferx/wiki/InferX:-Advanced-GPU%E2%80%90Based-Serverless-Inference-Platform)
+
+## InferX Demo
 
 The inferX platform showcases its capabilities through a comprehensive [demonstration](https://inferx.net), highlighting its efficiency in GPU utilization and rapid deployment. [Learn more](https://github.com/inferx-net/inferx/wiki/InferX-Demo-Overview)
 
