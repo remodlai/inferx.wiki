@@ -1,4 +1,7 @@
-Function-as-a-Service (FaaS) has revolutionized CPU-based on-demand resource allocation, offering scalable and efficient computing solutions. However, extending FaaS paradigms to GPU-based inference platforms presents significant challenges. The 2 major challenges are as below.
+Function-as-a-Service (FaaS) has revolutionized CPU-based on-demand resource allocation, offering scalable and efficient computing solutions. However, extending FaaS paradigms to GPU-based inference platforms presents significant challenges. 
+
+## Challenges
+The 2 major challenges are as below.
 
 - **Cold Start Latency:** The time required to initialize GPU resources and load models can lead to unacceptable delays in processing inference requests. [Learn more](https://github.com/inferx-net/inferx/wiki/Challenges-in-Implementing-GPU%E2%80%90Based-Inference-FaaS:-Cold-Start-Latency)
 
