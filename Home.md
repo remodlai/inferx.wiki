@@ -28,3 +28,11 @@ The inferX platform showcases its capabilities through a comprehensive [demonstr
 ## InferX Pilot
 
 TBD...
+
+## InferX Architecture
+
+TBD...
+
+## InferX fast cold start deep dive
+
+TBD...
