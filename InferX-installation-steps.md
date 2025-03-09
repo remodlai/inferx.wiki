@@ -10,7 +10,7 @@
    1. Download/untar runtime package
 ```sh
 cd /opt
-curl -O https://inferx.net:8000/public/runtime/inferx.0.1.0.tgz
+curl -O https://inferx.net/public/runtime/inferx.0.1.0.tgz
 tar zxvf inferx.0.1.0.tgz
 ```    
    2. create or update the docker configuration: /etc/docker/daemon.json as [example](https://github.com/inferx-net/inferx/blob/main/doc/daemon.json). please add the section:
