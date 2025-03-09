@@ -6,8 +6,13 @@ cd /opt
 curl -O https://inferx.net:8000/public/runtime/inferx.0.1.0.tgz
 tar zxvf inferx.0.1.0.tgz
 ```    
-   2. create or update the docker configuration: /etc/docker/daemon.json as [example](https://github.com/inferx-net/inferx/blob/main/doc/daemon.json)
-     
+   2. create or update the docker configuration: /etc/docker/daemon.json as [example](https://github.com/inferx-net/inferx/blob/main/doc/daemon.json). please add the section:
+
+```
+        "inferx": {
+            "path": "/opt/inferx/bin/inferx"
+        }
+```        
    
 ## clone the InferX
    * git clone git@github.com:inferx-net/inferx.git
