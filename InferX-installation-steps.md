@@ -1,3 +1,10 @@
+## System Requirement
+1. OS: Ubuntu 20.04, 22.04
+2. Processor: X86-64 (InferX only support 64 bit architecture)
+3. Docker: > 17.09.0
+4. Enable virtualization technology in BIOS (Usually in Security tab of BIOS)
+5. Memory: >=64GB
+6. Cuda: >= 12.4 
 
 ## Install InferX container runtime
    1. Download/untar runtime package
