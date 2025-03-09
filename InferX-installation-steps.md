@@ -13,7 +13,14 @@ tar zxvf inferx.0.1.0.tgz
             "path": "/opt/inferx/bin/inferx"
         }
 ```        
-   
+   3. Restart docker service
+
+```sh
+sudo systemctl restart docker
+sudo systemctl restart docker.service
+docker run --rm --runtime=quark hello-world
+```
+
 ## clone the InferX
    * git clone git@github.com:inferx-net/inferx.git
 ## run the inferx service with docker compose
