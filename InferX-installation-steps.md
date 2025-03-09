@@ -1,12 +1,14 @@
 
 ## Install InferX container runtime
-   1. Download runtime package
+   1. Download/untar runtime package
 ```sh
-      cd /opt
-      curl -O https://inferx.net:8000/public/runtime/inferx.0.1.0.tgz
+cd /opt
+curl -O https://inferx.net:8000/public/runtime/inferx.0.1.0.tgz
+tar zxvf inferx.0.1.0.tgz
 ```    
-   2. untar the package
-     * tar zxvf inferx.0.1.0.tgz
+   2. create or update the docker configuration: /etc/docker/daemon.json as [example](doc/daemon.json)
+     
+   
 ## clone the InferX
    * git clone git@github.com:inferx-net/inferx.git
 ## run the inferx service with docker compose
