@@ -25,9 +25,9 @@ InferX is an Inference Function as a Service (FaaS) platform engineered to optim
 
 The inferX platform showcases its capabilities through a comprehensive [demonstration](https://inferx.net), highlighting its efficiency in GPU utilization and rapid deployment. [Learn more](https://github.com/inferx-net/inferx/wiki/InferX-Demo-Overview)
 
-## InferX Pilot
+## InferX Pilot Installation
 
-TBD...
+The InferX provides Pilot Installation. [Learn more](https://github.com/inferx-net/inferx/wiki/InferX-installation-steps)
 
 ## InferX Architecture
 
