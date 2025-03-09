@@ -17,8 +17,10 @@ tar zxvf inferx.0.1.0.tgz
 
 ```sh
 sudo systemctl restart docker
+
+or
+
 sudo systemctl restart docker.service
-docker run --rm --runtime=quark hello-world
 ```
 
 ## clone the InferX
