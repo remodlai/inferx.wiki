@@ -1,4 +1,3 @@
-# The Truth Behind "Serverless" Inference and "On-Demand" GPU — A Word Game?
 
 When people talk about **serverless inference** or **on-demand GPU provisioning**, the common assumption is that GPU resources are allocated **only when inference requests arrive**, and **released immediately when idle**, so users **don't pay for idle GPUs**.  
 
