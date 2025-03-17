@@ -31,7 +31,7 @@ Since **cold start latency cannot currently be reduced to under 5 seconds with e
 The terms **"serverless"** and **"on-demand"** in this context have become **marketing word games** that **confuse customers**, creating the illusion of a fully elastic and cost-efficient solution — which it is **not**.  
 
 ### ✅ **True "on-demand" or "serverless" GPU should mean:**
-- **Instant, sub-second availability**
+- **Instant, < (5 sec) availability**
 - **No idle cost when there are no requests**
 
-Sadly, **the industry is not there yet**.
+Sadly, majority industy "serverless" inference or "on-demand" GPU is not there.
