@@ -24,13 +24,14 @@ cd /opt
 sudo tar zxvf inferx.tar.gz
 ```
 
-     * create or update the docker configuration: /etc/docker/daemon.json as [example](https://github.com/inferx-net/inferx/blob/main/doc/daemon.json). please add the section:
+create or update the docker configuration: /etc/docker/daemon.json as [example](https://github.com/inferx-net/inferx/blob/main/doc/daemon.json). please add the section:
 
 ```
         "inferx": {
             "path": "/opt/inferx/bin/inferx"
         }
 ```        
+restare docker
 ```sh
 sudo systemctl restart docker
 
