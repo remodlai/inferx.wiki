@@ -24,10 +24,7 @@ sudo tar zxvf inferx.tar.gz
   2. Running InferX service with docker composer
      * Clone this repo
 
-```sh
-git clone git@github.com:inferx-net/inferx.git
-cd inferx
-```
+
 
     * Run the docker composer as
 
