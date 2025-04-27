@@ -32,6 +32,7 @@ cd inferx/config
 ```sh
 /opt/inferx/bin/ixctl create TinyLlama_namespace.json
 ```
+
 ### Download model image from hugginface, in the example, TinyLlama/TinyLlama-1.1B-Chat-v1.0 is downloaded to "/home/brad/cache" folder, any there is one folder named /home/brad/cache/hub/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0
 
 ### Update TinyLlama-1.1B-Chat-v1.0.json 
