@@ -23,15 +23,18 @@ sudo tar zxvf inferx.tar.gz
 ```
   2. Running InferX service with docker composer
      * Clone this repo
+
 ```sh
 git clone git@github.com:inferx-net/inferx.git
 cd inferx
 ```
 
     * Run the docker composer as [makefile](https://github.com/inferx-net/inferx/blob/0.0.1/Makefile)
+
 ```sh
 make run
 ```
+
   3. Configure Keycloak: There are 2 options to configure the keycloak
      * Option#1: use keyclaok postgres data. Download keycloak database file from https://github.com/inferx-net/inferx/releases/download/0.0.1/postgres_keycloak.tar.gz and unzip that in /opt/inferx/data folder
      * Option#2: follow the steps at https://github.com/inferx-net/inferx/blob/main/doc/keycloak.md
