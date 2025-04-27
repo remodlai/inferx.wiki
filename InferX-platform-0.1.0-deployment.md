@@ -50,7 +50,7 @@ make run
 
   3. Configure Keycloak: There are 2 options to configure the keycloak
      * Option#1: use keyclaok postgres data. Download keycloak database file from https://github.com/inferx-net/inferx/releases/download/0.1.0/postgres_keycloak.tar.gz and unzip that in /opt/inferx/data folder
-     * Option#2: follow the steps at https://github.com/inferx-net/inferx/blob/main/doc/keycloak.md
+     * Option#2: follow the steps at https://github.com/inferx-net/inferx/wiki/keycloak-configuration
   4. Restart he inferx service 
 ```sh
 make stop
