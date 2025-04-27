@@ -1,3 +1,4 @@
+## Login keycloak: The default user is "admin" and password is "admin".
 ## Create Realm "Inferx"
 ## Create Client "infer_client" in Realm "Inferx" 
 1. Enable Client authentication 
