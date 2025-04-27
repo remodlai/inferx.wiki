@@ -44,7 +44,7 @@ Please update the "mounts" ==> "hostpath" to your models folder. In the example,
 /opt/inferx/bin/ixctl create TinyLlama-1.1B-Chat-v1.0.json
 ```
 ### Snapshotting
-When submitting is done, the InferX will start snapshoting. You can find a new pod created at Pods (http://<inferxhost>:81/listpod).
+When submitting is done, the InferX will start snapshoting. You can find a new pod created at Pods (http://[inferxhost]:81/listpod).
 
 ### Snapshot ready
-After snapshot is done, a new model in will appear in Models page (http://<inferxhost>:81/listfunc)
+After snapshot is done, a new model in will appear in Models page (http://[inferxhost]:81/listfunc)
