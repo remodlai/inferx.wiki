@@ -29,7 +29,7 @@ git clone git@github.com:inferx-net/inferx.git
 cd inferx
 ```
 
-    * Run the docker composer as [makefile](https://github.com/inferx-net/inferx/blob/0.0.1/Makefile)
+    * Run the docker composer as
 
 ```sh
 make run
