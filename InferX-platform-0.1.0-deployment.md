@@ -7,7 +7,7 @@
 * Cuda: >= 12.5 
 # Components overview
 InferX platform includes InferX runtime and InferX platform service.
-* InferX runtime: It is released as a tgz package at the repo release https://github.com/inferx-net/inferx/releases/tag/0.0.1
+* InferX runtime: It is released as a tgz package at the repo release https://github.com/inferx-net/inferx/releases/tag/0.1.0
 * InferX platform service: It will be installed with docker compose as https://github.com/inferx-net/inferx/blob/main/docker-compose.yml. There are following container images:
   1. inferx/inferx_dashboard:v0.1.0: The inferx webui dashboard. 
   2. inferx/inferx_one:v0.1.0: The inferx platform services such as rest api gateway,scheduler, etc.
@@ -17,7 +17,7 @@ InferX platform includes InferX runtime and InferX platform service.
   6. quay.io/coreos/etcd:v3.5.13: Inferx configurations such as tenant, namespace and model functions. 
 # Install Steps
   1. Install Inferx runtime package
-     * downlaod [inferx.tar.gz](https://github.com/inferx-net/inferx/releases/download/0.0.1/inferx.tar.gz) from https://github.com/inferx-net/inferx/releases/tag/0.0.1
+     * downlaod [inferx.tar.gz](https://github.com/inferx-net/inferx/releases/download/0.1.0/inferx.tar.gz) from https://github.com/inferx-net/inferx/releases/tag/0.1.0
      * unzip the package to /opt folder
 ```sh
 cd /opt
@@ -40,7 +40,7 @@ or
 sudo systemctl restart docker.service
 ```
   2. Running InferX service with docker composer
-> Clone this repo and Run the docker composer as [makefile](https://github.com/inferx-net/inferx/blob/0.0.1/Makefile)
+> Clone this repo and Run the docker composer as [makefile](https://github.com/inferx-net/inferx/blob/0.1.0/Makefile)
 
 ```sh
 git clone git@github.com:inferx-net/inferx.git
