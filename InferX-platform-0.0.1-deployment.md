@@ -3,6 +3,8 @@
 * Processor: X86-64/Amd64 
 * Docker: > 17.09.0
 * Enable virtualization technology in BIOS (Usually in Security tab of BIOS)
+* Memory: >=64GB
+* Cuda: >= 12.5 
 # Components overview
 InferX platform includes InferX runtime and InferX platform service.
 * InferX runtime: It is released as a tgz package at the repo release https://github.com/inferx-net/inferx/releases/tag/0.0.1
@@ -20,6 +22,21 @@ InferX platform includes InferX runtime and InferX platform service.
 ```sh
 cd /opt
 sudo tar zxvf inferx.tar.gz
+```
+
+     * create or update the docker configuration: /etc/docker/daemon.json as [example](https://github.com/inferx-net/inferx/blob/main/doc/daemon.json). please add the section:
+
+```
+        "inferx": {
+            "path": "/opt/inferx/bin/inferx"
+        }
+```        
+```sh
+sudo systemctl restart docker
+
+or
+
+sudo systemctl restart docker.service
 ```
   2. Running InferX service with docker composer
      * Clone this repo and Run the docker composer as [makefile](https://github.com/inferx-net/inferx/blob/0.0.1/Makefile)
