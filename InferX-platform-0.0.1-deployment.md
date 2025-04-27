@@ -56,3 +56,5 @@ make run
 make stop
 make run
 ```
+
+now you can access inferx dashboard from http://localhost:81/
