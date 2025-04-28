@@ -8,3 +8,14 @@ To minimize the snapshot restore latency, InferX needs load snapshot from high b
 2. File: The is stored in Linux OS file. When restore, InferX will copy them to GPU memory or CPU memory. As there is limited bandwidth to read Linux OS file, it will lead to high restore latency. InferX will use GPU Direct Storage to restore the data which will double the file read bandwidth over the Linux OS file system. For Gen4 SSD, GPU Direct Storage could provides about 6GB/s bandwidth while the Linux OS file system could only reach about 3GB/s.
 3. Blob: This is a Virtual RAID file system which built on multiple nvme SSDs. It is based SPDK disk driver and bypass Linux kernel file system driver. To minimize the restore latency, InferX relies on multiple SSDs to provide as least bandwidth of GPUs. For example, if your system has 2 H100 GPU which has 2 PCIe Gen interface. We needs at mininal 8 Gen5 SSD or 16 Gen4 SSD.
 
+User can configure the restore through the model configuration file standby section as below.
+
+            "standby": {
+                "gpu": "Mem",
+                "pageable": "File",
+                "pinned": "Blob"
+            }
+
+As Blob store needs more SSD and SPDK, user could enable/disable it in Node configuration's "enableBlobStore". In the inferx Makefile https://github.com/inferx-net/inferx/blob/main/Makefile, user 2 options to start/stop inferx service:
+1. Without Blob: make run/make stop
+2. With Blob: make runblob/make stopblob
