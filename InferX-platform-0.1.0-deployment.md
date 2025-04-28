@@ -61,3 +61,5 @@ now you can access inferx dashboard from http://localhost:81/
 
 # Submit User model to InferX platform
 please follow the steps at https://github.com/inferx-net/inferx/wiki/Submit-User-model-to-InferX-platform
+
+InferX support high perform blob store. To configure that, please reference document https://github.com/inferx-net/inferx/wiki/InferX-Snapshot-and-restore-configuration.
