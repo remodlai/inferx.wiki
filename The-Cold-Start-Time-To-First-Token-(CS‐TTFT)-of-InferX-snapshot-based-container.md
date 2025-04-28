@@ -10,7 +10,7 @@
 
 As the Step#1 and #2 won't take any GPU resource, InferX will "pre-warm" the container before the user request comming, i.e. start the container to finish Step#1 and Step#2 and blocks at before Step#3. Per our test, the Step#1 and #2 will take around 1-3 seconds, the optimization will save the 1-3 seconds from CS-TTFT.
 
-The model serving container###  has following states as the :
+### The model serving container has following states as the :
 1. Start --> Standby: It is triggerd by scheduler when scheduler decides to Pre-Warm a new Standby Container. It will start the container and finish Step#1 and #2;
 2. Standby --> Running: When new request reach Gateway and there is no Running or Idle Container, the scheduler will do the Cold Start for the a Standby Container. The Cold Start incluldes Step#3 and #4.
 3. Running --> Idle: When all the requests for the Running Container are served, the Running enters Idle state
