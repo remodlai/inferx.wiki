@@ -1,0 +1,5 @@
+InferX snapshot is a memory snapshot of inference container. It includes 3 major parts:
+1. GPU data: This is GPU memory snapshot of GPUs. For vLLM inference framework, it will includes both model data and allocated KV cache vRAM space. As vLLM will fill the available vRAM with KV cache, the GPU data is near the GPU vRAM size - other cuda context Overhead.  In the restore phase, the data will be copied back to GPU through Host to Device  (i.e. H2D) memory copy. It is restore latency is bound by H2D PCIe bus bandwdith. For example, for H100 80GB, which has maximum 80GB vRAM per GPU and actually 50GB/sec (64GB/s in thoery) PCIe Gen5 bandwidth, it is GPU data latency is about 80 GB / 50 GB/sec ~= 1.6 sec. 
+2. Pageable data: This is the inference container OS memory snapshot. As this part of data will be consume by Linux OS with mmap systemcall, the restore could be either file backed mmap and then on-demand load or copy full in memory and then mmap with mlock. 
+3. Pinned data: This is the CPU memory which allocated with CudaHostAlloc. It is Pinned memory so we can't restore that with file based mmap and on-demand load. We have to copy all of them in memory. 
+
