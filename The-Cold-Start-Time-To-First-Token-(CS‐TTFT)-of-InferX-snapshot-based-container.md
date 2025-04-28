@@ -8,7 +8,7 @@
 3. Data loading: initialize GPU and load GPU data, pinned data and pageable data.
 4. First request TTFT: process first request's TTFT. The first request TTFT after cold start latenccy will be higher than following requests.
 
-As the Step#1 and #2 won't take any GPU resource, InferX will "pre-warm" the container before the user request comming, i.e. start the container to finish Step#1 and Step#2 and blocks at before Step#3. Per our test, the Step#1 and #2 will take around 1~3 seconds, the optimization will save the 1~3 seconds from CS-TTFT.
+As the Step#1 and #2 won't take any GPU resource, InferX will "pre-warm" the container before the user request comming, i.e. start the container to finish Step#1 and Step#2 and blocks at before Step#3. Per our test, the Step#1 and #2 will take around 1-3 seconds, the optimization will save the 1-3 seconds from CS-TTFT.
 
 The model serving container has following states as the :
 1. Start --> Standby: It is triggerd by scheduler when scheduler decides to Pre-Warm a new Standby Container. It will start the container and finish Step#1 and #2;
