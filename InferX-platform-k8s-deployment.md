@@ -44,7 +44,9 @@ cd inferx
 ```sh
 make runkblob
 ```
-  
+
+5. Check the website http://<nodeip>:31250/demo/
+
 # Submit models
 
 1. setup enviroment variable
