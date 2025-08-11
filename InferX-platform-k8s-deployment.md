@@ -25,5 +25,19 @@ kubectl label node <NodeName>-precision-7960-tower inferx_nodeType=inferx_file -
 make runkblob
 ```
   
+# Submit models
+1. clone inferx repo:
+```sh
+git clone https://github.com/inferx-net/inferx.git
+```
+2. setup enviroment variable
+```sh
+export INFX_GATEWAY_URL="http://localhost:31501" # the inferx_one expose 31501 as the node port 
+export IFERX_APIKEY="87831cdb-d07a-4dc1-9de0-fb232c9bf286" # this is admin apikey, it is configured in the nodeagent yaml
+```
+3. cd inferx/config
+/opt/inferx/bin/ixctl create public.json # create tenant
+/opt/inferx/bin/ixctl create Qwen_namespace.json # create namespace
+/opt/inferx/bin/ixctl create Qwen2.5-Coder-1.5B-Instruct.json # create first model
 
 
