@@ -20,8 +20,7 @@ kubectl label node <NodeName> inferx_storage=data --overwrite
 kubectl label node <NodeName>-precision-7960-tower inferx_nodeType=inferx_file --overwrite
 ```
 
-2. Start the pods
-in the inferx folder run 
+2. Start the pods: in the inferx folder run 
 ```sh
 make runkblob
 ```
