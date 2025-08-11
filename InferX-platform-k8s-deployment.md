@@ -13,5 +13,18 @@ There are following container images:
   4. quay.io/keycloak/keycloak:latest: Keycloak image which used for Authentication.
   5. postgres:14.5: Standard postgres container. It stores inferx audit log, secret and keycloak configuration
   6. quay.io/coreos/etcd:v3.5.13: Inferx configurations such as tenant, namespace and model functions. 
-# Install Steps
+# Kube cluster setup steps
+1. Label the the GPU node <NodeName>
+```sh
+kubectl label node <NodeName> inferx_storage=data --overwrite
+kubectl label node <NodeName>-precision-7960-tower inferx_nodeType=inferx_file --overwrite
+```
+
+2. Start the pods
+in the inferx folder run 
+```sh
+make runkblob
+```
+  
+
 
