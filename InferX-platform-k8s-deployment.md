@@ -19,23 +19,38 @@ There are following container images:
 kubectl label node <NodeName> inferx_storage=data --overwrite
 kubectl label node <NodeName>-precision-7960-tower inferx_nodeType=inferx_file --overwrite
 ```
+2. clone inferx repo:
+```sh
+git clone https://github.com/inferx-net/inferx.git
+cd inferx
+```
+3. Adjust nodeagent parameters: update the k8s/nodeagent.yaml 
+3.1 Update memory size: the model container resources will be allocted fromt the nodeagent pod, please update the memory suitable size per node's memory size
+          resources:
+            requests:
+              cpu: "20"
+              memory: "180Gi"              # Regular memory request (RAM)
+            limits:
+              cpu: "20"
+              memory: "180Gi"              # Regular memory request (RAM)
+              nvidia.com/gpu: 1
+3.2 Update cache size: the cache size is the memory size which cache model in cpu memory. It will take part of the memory size in 3.1. Please make sure it is less than 50% of memory size of 3.1
+          - name: CACHE_MEMORY
+            value: "90Gi"
 
-2. Start the pods: in the inferx folder run 
+4. Start the pods: in the inferx folder run 
 ```sh
 make runkblob
 ```
   
 # Submit models
-1. clone inferx repo:
-```sh
-git clone https://github.com/inferx-net/inferx.git
-```
-2. setup enviroment variable
+
+1. setup enviroment variable
 ```sh
 export INFX_GATEWAY_URL="http://localhost:31501" # the inferx_one expose 31501 as the node port 
 export IFERX_APIKEY="87831cdb-d07a-4dc1-9de0-fb232c9bf286" # this is admin apikey, it is configured in the nodeagent yaml
 ```
-3. submit first model
+2. submit first model
 ```sh
 cd inferx/config
 /opt/inferx/bin/ixctl create public.json # create tenant
