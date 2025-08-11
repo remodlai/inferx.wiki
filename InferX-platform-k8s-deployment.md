@@ -25,6 +25,7 @@ git clone https://github.com/inferx-net/inferx.git
 cd inferx
 ```
 3. Adjust nodeagent parameters: update the k8s/nodeagent.yaml 
+
 3.1 Update memory size: the model container resources will be allocted fromt the nodeagent pod, please update the memory suitable size per node's memory size
           resources:
             requests:
@@ -34,6 +35,7 @@ cd inferx
               cpu: "20"
               memory: "180Gi"              # Regular memory request (RAM)
               nvidia.com/gpu: 1
+
 3.2 Update cache size: the cache size is the memory size which cache model in cpu memory. It will take part of the memory size in 3.1. Please make sure it is less than 50% of memory size of 3.1
           - name: CACHE_MEMORY
             value: "90Gi"
