@@ -1,4 +1,4 @@
-After deploy InferX platform with https://github.com/inferx-net/inferx/wiki/InferX-platform-0.0.1-deployment, we can submit user model to the platform.
+After deploying the InferX platform following the [deployment guide](https://github.com/inferx-net/inferx/wiki/InferX-platform-v0.1.5-beta10-deployment), you can submit user models to the platform.
 
 ## Create API Key
 
@@ -33,18 +33,18 @@ cd inferx/config
 /opt/inferx/bin/ixctl create TinyLlama_namespace.json
 ```
 
-### Download model image from hugginface
-In the example, TinyLlama/TinyLlama-1.1B-Chat-v1.0 is downloaded to "/home/brad/cache" folder, any there is one folder named /home/brad/cache/hub/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0
+### Download model from Hugging Face
+In the example, `TinyLlama/TinyLlama-1.1B-Chat-v1.0` is downloaded to the default cache folder `/opt/inferx/cache`. After download, there should be a folder structure like `/opt/inferx/cache/hub/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0`.
 
-### Update TinyLlama-1.1B-Chat-v1.0.json 
-Please update the "mounts" ==> "hostpath" to your models folder. In the example, the folder is "/home/brad/cache".
+### Update TinyLlama-1.1B-Chat-v1.0.json (if needed)
+The default configuration mounts `/opt/inferx/cache` as the HuggingFace cache directory. If you've stored your models elsewhere, update the `mounts` => `hostpath` field in the JSON configuration to point to your models folder.
 
 ### Submit the model 
 ```sh
 /opt/inferx/bin/ixctl create TinyLlama-1.1B-Chat-v1.0.json
 ```
 ### Snapshotting
-When submitting is done, the InferX will start snapshoting. You can find a new pod created at Pods (http://[inferxhost]:81/listpod).
+When submission is complete, InferX will start snapshotting. You can monitor the new pod being created at the Pods page (`http://[inferxhost]:81/listpod`).
 
 ### Snapshot ready
-After snapshot is done, a new model in will appear in Models page (http://[inferxhost]:81/listfunc)
+After the snapshot is complete, the new model will appear on the Models page (`http://[inferxhost]:81/listfunc`) and be ready to serve inference requests.

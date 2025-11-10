@@ -12,7 +12,7 @@
 > http://[hostip]:4000 
 4. Enable "Direct Access Grants Enabled"
 
-## Update KEYCLOAK_CLIENT_SECRET in docker-compose_blob.yml
+## Update KEYCLOAK_CLIENT_SECRET in docker-compose.yml or docker-compose_blob.yml (depending on your deployment)
 ## Update the KEYCLOAK_URL with local address
 ## Add user and set password: For example username: testuser1, password: test
 ## Test Keycloak
