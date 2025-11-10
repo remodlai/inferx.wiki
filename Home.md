@@ -1,4 +1,6 @@
-Function-as-a-Service (FaaS) has revolutionized CPU-based on-demand resource allocation, offering scalable and efficient computing solutions. However, extending FaaS paradigms to GPU-based inference platforms presents significant challenges. 
+Function-as-a-Service (FaaS) has revolutionized CPU-based on-demand resource allocation, offering scalable and efficient computing solutions. However, extending FaaS paradigms to GPU-based inference platforms presents significant challenges.  
+  
+This wiki reflects the latest InferX codebase release (`v0.1.5.beta10`). For earlier milestones, historical documentation is retained where relevant.
 
 ## Challenges
 The 2 major challenges are as below.
@@ -27,7 +29,9 @@ The inferX platform showcases its capabilities through a comprehensive [demonstr
 
 ## InferX Pilot Installation
 
-The InferX provides Pilot Installation. [Learn more](https://github.com/inferx-net/inferx/wiki/InferX-installation-steps)
+Start here for end-to-end deployment guidance that matches the current release. [Learn more](https://github.com/inferx-net/inferx/wiki/InferX-platform-v0.1.5-beta10-deployment)
+
+Looking for the legacy guide? See [InferX-platform-0.1.0-deployment](https://github.com/inferx-net/inferx/wiki/InferX-platform-0.1.0-deployment).
 
 ## InferX Architecture
 

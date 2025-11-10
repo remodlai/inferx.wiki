@@ -1,60 +1,88 @@
-# System Requirement
-* OS: Linux Kernel > 5.8.0, it has been tested in Ubuntu 20.04 and 22.4
-* Processor: X86-64/Amd64
-* Docker: > 17.09.0
-* KVM: bare metal or VM with nested virtualization, Enable virtualization technology in BIOS (Usually in Security tab of BIOS)
-* Memory: >=64GB
-* Cuda: >= 12.5
-* Kubenetes: K8S or K3S
-There are following container images:
-  1. inferx/inferx_dashboard:v0.1.3: The inferx webui dashboard. 
-  2. inferx/inferx_one:v0.1.3: The inferx platform services such as rest api gateway,scheduler, etc.
-  3. inferx/spdk-container:v0.1.3: Optional. This is simple wrapper of https://spdk.io/. It is only needed when using InferX blob store. 
-  4. quay.io/keycloak/keycloak:latest: Keycloak image which used for Authentication.
-  5. postgres:14.5: Standard postgres container. It stores inferx audit log, secret and keycloak configuration
-  6. quay.io/coreos/etcd:v3.5.13: Inferx configurations such as tenant, namespace and model functions. 
-# Kube cluster setup steps
+# InferX Platform Kubernetes Deployment (v0.1.5.beta10)
+
+> This guide aligns with the current InferX codebase (version `v0.1.5.beta10`).  
+> For Docker Compose deployment, refer to [InferX-platform-v0.1.5-beta10-deployment](https://github.com/inferx-net/inferx/wiki/InferX-platform-v0.1.5-beta10-deployment).
+
+## System Requirements
+* **OS**: Linux Kernel > 5.8.0, tested on Ubuntu 20.04 and 22.04
+* **Processor**: x86-64/amd64
+* **Docker**: ≥ 17.09.0
+* **KVM**: Bare metal or VM with nested virtualization enabled in BIOS (usually in Security tab)
+* **Memory**: ≥ 64GB
+* **CUDA**: ≥ 12.5
+* **Kubernetes**: K8s or K3s cluster
+
+## Container Images
+The following container images are used:
+  1. `inferx/inferx_dashboard:v0.1.5.beta10` – Web UI dashboard
+  2. `inferx/inferx_platform:v0.1.5.beta10` – API gateway, scheduler, state service
+  3. `inferx/inferx_na:v0.1.5.beta10` – Node agent for GPU resource management
+  4. `inferx/inferx_postgres:v0.1.5.beta10` – PostgreSQL for audit logs and secrets
+  5. `inferx/spdk-container:v0.1.5.beta10` – Optional blob store support (SPDK wrapper)
+  6. `quay.io/keycloak/keycloak:latest` – Authentication provider
+  7. `quay.io/coreos/etcd:v3.5.13` – Configuration store 
+## Kubernetes Cluster Setup Steps
 1. Label the the GPU node <NodeName>
 ```sh
 kubectl label node <NodeName> inferx_storage=data --overwrite
 kubectl label node <NodeName>-precision-7960-tower inferx_nodeType=inferx_file --overwrite
 ```
-2. clone inferx repo:
+2. Clone the InferX repository:
 ```sh
 git clone https://github.com/inferx-net/inferx.git
 cd inferx
+# Optional: pin to the released tag once it is published
+git checkout v0.1.5.beta10
 ```
-3. Adjust nodeagent parameters: update the k8s/nodeagent.yaml 
+Ensure the `Makefile` reports `VERSION := v0.1.5.beta10`. This value drives both local image names and the Kubernetes manifests.
 
-3.1 Update memory size: the model container resources will be allocted fromt the nodeagent pod, please update the memory suitable size per node's memory size
-          resources:
-            requests:
-              cpu: "20"
-              memory: "180Gi"              # Regular memory request (RAM)
-            limits:
-              cpu: "20"
-              memory: "180Gi"              # Regular memory request (RAM)
-              nvidia.com/gpu: 1
+3. Build or pull container images (if building locally):
+```sh
+make svcdeploy        # builds inferx/inferx_platform:v0.1.5.beta10
+make db               # builds inferx/inferx_postgres:v0.1.5.beta10
+make dash             # builds inferx/inferx_dashboard:v0.1.5.beta10
+make spdk             # optional: builds inferx/spdk-container:v0.1.5.beta10
+# Note: inferx_na image is built separately - check Makefile for na-specific targets
+```
 
-3.2 Update cache size: the cache size is the memory size which cache model in cpu memory. It will take part of the memory size in 3.1. Please make sure it is less than 50% of memory size of 3.1
-          - name: CACHE_MEMORY
-            value: "90Gi"
+4. Adjust nodeagent parameters: update the `k8s/nodeagent.yaml` 
 
-4. Start the pods: in the inferx folder run 
+   4.1. Update memory size: The model container resources will be allocated from the nodeagent pod. Please update the memory to a suitable size per node's memory:
+   ```yaml
+   resources:
+     requests:
+       cpu: "20"
+       memory: "180Gi"              # Regular memory request (RAM)
+     limits:
+       cpu: "20"
+       memory: "180Gi"              # Regular memory request (RAM)
+       nvidia.com/gpu: 1
+   ```
+
+   4.2. Update cache size: The cache size is the memory size which caches models in CPU memory. It will take part of the memory size in 4.1. Please make sure it is less than 50% of memory size in 4.1:
+   ```yaml
+   - name: CACHE_MEMORY
+     value: "90Gi"
+   ```
+
+5. Start the pods: in the inferx folder run 
 ```sh
 make runkblob
 ```
+This deploys the full stack including gateway, scheduler, state service, node agents, dashboard, databases, etcd, and Keycloak.
 
-5. Check the website http://<nodeip>:31250/demo/
+6. Verify the deployment:
+   - Check the dashboard at `http://<nodeip>:31250/demo/`
+   - Verify gateway health: `curl http://localhost:31501/healthz`
 
-# Submit models
+## Submit Models
 
-1. setup enviroment variable
+1. Set up environment variables:
 ```sh
-export INFX_GATEWAY_URL="http://localhost:31501" # the inferx_one expose 31501 as the node port 
-export IFERX_APIKEY="87831cdb-d07a-4dc1-9de0-fb232c9bf286" # this is admin apikey, it is configured in the nodeagent yaml
+export INFX_GATEWAY_URL="http://localhost:31501" # the gateway service exposes 31501 as the node port 
+export INFERX_APIKEY="87831cdb-d07a-4dc1-9de0-fb232c9bf286" # this is admin apikey, configured in the gateway yaml
 ```
-2. submit first model
+2. Submit your first model:
 ```sh
 cd inferx/config
 /opt/inferx/bin/ixctl create public.json # create tenant
