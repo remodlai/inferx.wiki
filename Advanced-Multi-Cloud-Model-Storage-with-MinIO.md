@@ -388,6 +388,8 @@ spec:
     servers: 4
     volumesPerServer: 1
     volumeClaimTemplate:
+      metadata:
+        name: data
       spec:
         accessModes:
         - ReadWriteOnce
@@ -451,6 +453,8 @@ spec:
     servers: 1
     volumesPerServer: 1
     volumeClaimTemplate:
+      metadata:
+        name: data
       spec:
         accessModes:
         - ReadWriteOnce
