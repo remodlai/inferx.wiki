@@ -463,8 +463,8 @@ aws iam create-access-key --user-name inferx-postgres-backup
 **Create Kubernetes secret with credentials:**
 ```bash
 kubectl create secret generic pgo-s3-creds -n default \
-  --from-literal=aws-access-key-id=AKIAYT3JCTGYONPRIXP7 \
-  --from-literal=aws-secret-access-key=AL9WNtr+aeklxiTQNQ61jI4FNVPYTts0WClZJreR
+  --from-literal=aws-access-key-id=<YOUR_AWS_ACCESS_KEY> \
+  --from-literal=aws-secret-access-key=<YOUR_AWS_SECRET_KEY>
 ```
 
 **Why namespace=default:**
