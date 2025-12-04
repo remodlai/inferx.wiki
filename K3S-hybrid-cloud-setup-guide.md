@@ -38,10 +38,10 @@ This setup solves a specific problem: running a Kubernetes cluster across two cl
 
 | Decision | Rationale |
 |----------|-----------|
-| **WireGuard Native Backend** | K3S manages its own WireGuard mesh for CNI traffic. More reliable than Tailscale VPN integration which overrides node-ip settings. |
-| **Tailscale for Node Connectivity** | Provides stable IPs across clouds, NAT traversal, and SSH access. NOT used for CNI traffic. |
+| **WireGuard Native Backend** | K3S manages its own WireGuard mesh for CNI traffic using public IP tunnels. |
+| **Tailscale for SSH Access Only** | Provides stable SSH access to nodes. **NOT used for K8s networking** - causes HTTP/2 connection drops. |
 | **Docker Runtime** | Required for specific workloads. Can use containerd if not needed. |
-| **Dual IP Configuration** | `node-ip` = VPC IP (fast local), `node-external-ip` = Tailscale IP (cross-cloud) |
+| **Dual IP Configuration** | `node-ip` = VPC IP (fast local), `node-external-ip` = **Public IP** (cross-cloud WireGuard tunnels) |
 
 ### Traffic Flow
 
@@ -133,10 +133,10 @@ Tailscale:    100.64.0.0/10  # Tailscale CGNAT range
 
 | Cloud | node-ip (Internal) | node-external-ip | Why |
 |-------|-------------------|------------------|-----|
-| AWS | VPC IP (172.31.x.x) | Tailscale IP (100.x.x.x) | AWS nodes in same VPC use fast local routing |
-| HyperStack | VPC IP (10.0.1.x) | Tailscale IP (100.x.x.x) | GPU nodes in same VPC use fast local routing |
+| AWS | VPC IP (172.31.x.x) | **Public IP** (e.g., 3.239.x.x) | AWS nodes in same VPC use fast local routing. WireGuard tunnels use public IPs. |
+| HyperStack | VPC IP (10.0.1.x) | **Public IP** (e.g., 185.216.x.x) | GPU nodes in same VPC use fast local routing. WireGuard tunnels use public IPs. |
 
-**Critical:** The `node-ip` determines how pods on the same node communicate. The `node-external-ip` is used by WireGuard for cross-node (and cross-cloud) traffic.
+**Critical:** The `node-ip` determines how pods on the same node communicate. The `node-external-ip` **MUST be the actual public IP** - WireGuard establishes encrypted tunnels between these IPs for cross-cloud traffic. Using Tailscale IPs here causes HTTP/2 connection drops and kubelet instability.
 
 ---
 
@@ -210,6 +210,41 @@ sudo tailscale set --accept-routes=true
 
 **Why?** Nodes need to accept advertised routes from other nodes for pod networking to work.
 
+### Step 5: Set MTU for Cross-Cloud Reliability (CRITICAL)
+
+The default Tailscale MTU can cause TLS handshake failures between the API server and kubelets on cross-cloud nodes. This manifests as `kubectl logs` timeouts and pod communication issues.
+
+**Create a systemd service on EVERY node:**
+
+```bash
+cat << 'EOF' | sudo tee /etc/systemd/system/tailscale-mtu.service
+[Unit]
+Description=Set Tailscale MTU for cross-cloud K3S
+After=tailscaled.service
+Wants=tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c "sleep 5 && /sbin/ip link set tailscale0 mtu 1280"
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now tailscale-mtu.service
+```
+
+**Verify:**
+```bash
+ip link show tailscale0 | grep mtu  # Should show 1280
+```
+
+**Why 1280?** This is the IPv6 minimum MTU, guaranteed to work across any network path. Larger packets can get fragmented and dropped when traversing multiple encapsulation layers (Tailscale WireGuard + cloud networking).
+
+See `tailscale-mtu-troubleshooting-guide.md` for detailed diagnosis and troubleshooting.
+
 ---
 
 ## Control Plane Setup
@@ -220,9 +255,9 @@ sudo tailscale set --accept-routes=true
 # SSH to control plane node
 ssh ubuntu@<PUBLIC_IP>
 
-# Get Tailscale IP (external)
-tailscale ip -4
-# Example output: 100.115.80.116
+# Get Public IP (from AWS console or command)
+curl -s http://169.254.169.254/latest/meta-data/public-ipv4
+# Example output: 3.239.226.198
 
 # Get VPC IP (internal) - AWS uses ens5, HyperStack uses ens3
 ip -4 addr show ens5 | grep -oP '(?<=inet\s)\d+(\.\d+){3}'
@@ -243,7 +278,7 @@ token: YOUR_SECURE_TOKEN
 
 # Network configuration
 node-ip: 172.31.4.125           # VPC IP - for local traffic
-node-external-ip: 100.115.80.116 # Tailscale IP - for cross-cloud traffic
+node-external-ip: 3.239.226.198 # **PUBLIC IP** - for WireGuard tunnels
 
 # CNI Backend - WireGuard for encrypted cross-cloud communication
 flannel-backend: wireguard-native
@@ -275,7 +310,7 @@ sudo kubectl get nodes -o wide
 
 # Expected output:
 # NAME             STATUS   ROLES                  INTERNAL-IP     EXTERNAL-IP
-# inferx-control   Ready    control-plane,master   172.31.4.125    100.115.80.116
+# inferx-control   Ready    control-plane,master   172.31.4.125    3.239.226.198
 ```
 
 ### Step 5: Re-enable Tailscale SSH (if needed)
@@ -310,9 +345,9 @@ Repeat for each AWS worker node.
 ```bash
 ssh ubuntu@<PUBLIC_IP>
 
-# Get Tailscale IP
-tailscale ip -4
-# Example: 100.115.6.104
+# Get this worker's public IP
+curl -s http://169.254.169.254/latest/meta-data/public-ipv4
+# Example: 3.216.23.173
 
 # Get VPC IP
 ip -4 addr show ens5 | grep -oP '(?<=inet\s)\d+(\.\d+){3}'
@@ -331,12 +366,12 @@ cat << 'EOF' | sudo tee /etc/rancher/k3s/config.yaml
 # Must match control plane token
 token: YOUR_SECURE_TOKEN
 
-# Control plane connection - use Tailscale IP for reliability
-server: https://100.115.80.116:6443
+# Control plane connection - use VPC IP (same cloud = fast)
+server: https://172.31.4.125:6443
 
 # Network configuration
 node-ip: 172.31.3.85             # VPC IP - for local traffic
-node-external-ip: 100.115.6.104  # Tailscale IP - for cross-cloud traffic
+node-external-ip: 3.216.23.173   # **PUBLIC IP** - for WireGuard tunnels
 
 # Container runtime
 docker: true
@@ -370,9 +405,8 @@ sudo kubectl get nodes -o wide
 ```bash
 ssh ubuntu@<PUBLIC_IP>
 
-# Get Tailscale IP
-tailscale ip -4
-# Example: 100.106.125.92
+# Get this worker's public IP (from HyperStack dashboard or API)
+# Example: 185.216.21.197
 
 # Get VPC IP - note: ens3 for HyperStack
 ip -4 addr show ens3 | grep -oP '(?<=inet\s)\d+(\.\d+){3}'
@@ -391,12 +425,12 @@ cat << 'EOF' | sudo tee /etc/rancher/k3s/config.yaml
 # Must match control plane token
 token: YOUR_SECURE_TOKEN
 
-# Control plane connection - use Tailscale IP
-server: https://100.115.80.116:6443
+# Control plane connection - use control plane PUBLIC IP (cross-cloud)
+server: https://3.239.226.198:6443
 
 # Network configuration - CRITICAL for GPU performance
 node-ip: 10.0.1.231              # HyperStack VPC IP - GPU-to-GPU uses this (FAST)
-node-external-ip: 100.106.125.92 # Tailscale IP - for cross-cloud traffic
+node-external-ip: 185.216.21.197 # **PUBLIC IP** - for WireGuard tunnels
 
 # Container runtime
 docker: true
@@ -449,8 +483,8 @@ sudo kubectl rollout restart deployment coredns -n kube-system
 For local kubectl access:
 
 ```bash
-# On control plane
-sudo cat /etc/rancher/k3s/k3s.yaml | sed 's/127.0.0.1/100.115.80.116/'
+# On control plane - use control plane's PUBLIC IP
+sudo cat /etc/rancher/k3s/k3s.yaml | sed 's/127.0.0.1/3.239.226.198/'
 ```
 
 Save output to `~/.kube/config` on your local machine.
@@ -592,14 +626,34 @@ sudo kubectl apply -f https://rancher.example.com/v3/import/XXXXX.yaml
 
 **Cause:** Using `--vpn-auth` flag which overrides `node-ip`.
 
-**Solution:** Use `wireguard-native` backend with config file instead:
+**Solution:** Use `wireguard-native` backend with config file and **PUBLIC IPs**:
 
 ```yaml
 # /etc/rancher/k3s/config.yaml
 flannel-backend: wireguard-native
 flannel-external-ip: true
 node-ip: <VPC_IP>
-node-external-ip: <TAILSCALE_IP>
+node-external-ip: <PUBLIC_IP>  # **NOT Tailscale IP!**
+```
+
+### Problem: Kubelet errors "Failed to update lease" / "HTTP/2 connection lost"
+
+**Symptom:**
+```
+E1203 16:11:31 controller.go:195 "Failed to update lease" err="context deadline exceeded"
+I1203 16:12:56 reflector.go:556 "Warning: watch ended with error" err="http2: client connection lost"
+```
+
+**Cause:** Using Tailscale IPs for `node-external-ip` instead of actual public IPs. Tailscale cannot maintain stable HTTP/2 connections needed for K8s API communication.
+
+**Solution:** Reconfigure all nodes to use public IPs:
+```bash
+# On each node, update /etc/rancher/k3s/config.yaml
+node-external-ip: <ACTUAL_PUBLIC_IP>  # NOT 100.x.x.x Tailscale IP
+
+# Then restart k3s
+sudo systemctl restart k3s        # Control plane
+sudo systemctl restart k3s-agent  # Workers
 ```
 
 ### Problem: Pods can't reach services (10.43.0.1)
@@ -645,6 +699,30 @@ tailscale ping <OTHER_NODE_TAILSCALE_IP>
 kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.addresses}{"\n"}{end}'
 ```
 
+### Problem: kubectl logs/exec timeout with "TLS handshake timeout"
+
+**Symptom:**
+```
+Error from server: Get "https://100.x.x.x:10250/containerLogs/...": net/http: TLS handshake timeout
+```
+
+**Cause:** Tailscale MTU too high for cross-cloud path. Large TLS handshake packets get fragmented and dropped.
+
+**Diagnose:**
+```bash
+# From control plane, test large packets to remote node
+ssh ubuntu@<control-plane> 'ping -c 2 -s 1400 <remote-tailscale-ip>'  # Likely fails
+ssh ubuntu@<control-plane> 'ping -c 2 -s 1200 <remote-tailscale-ip>'  # Likely works
+```
+
+**Fix (immediate):**
+```bash
+# On ALL nodes
+sudo ip link set tailscale0 mtu 1280
+```
+
+**Fix (permanent):** See Step 5 in Tailscale Configuration section above, or `tailscale-mtu-troubleshooting-guide.md` for full details.
+
 ### Problem: Tailscale SSH not working after K3S install
 
 **Solution:**
@@ -670,6 +748,24 @@ kubectl get secret -n velero cloud-credentials -o jsonpath='{.data.cloud}' | bas
 
 ## What NOT To Do
 
+### ❌ CRITICAL: Don't Use Tailscale IPs for node-external-ip
+
+```bash
+# DON'T DO THIS - CAUSES KUBELET INSTABILITY
+node-external-ip: 100.115.80.116  # ❌ Tailscale IP
+
+# DO THIS - USE ACTUAL PUBLIC IP
+node-external-ip: 3.239.226.198   # ✅ Public IP
+```
+
+**Why:** Tailscale cannot maintain stable HTTP/2 connections needed for K8s API communication. This causes:
+- `Failed to update lease` errors
+- `HTTP/2 client connection lost` errors
+- CSI driver probe timeouts and restarts
+- Kubelet instability
+
+**Tailscale is ONLY for SSH access**, not for K8s networking. WireGuard-native backend establishes its own encrypted tunnels using public IPs.
+
 ### ❌ Don't Use `--vpn-auth` with Tailscale
 
 ```bash
@@ -679,7 +775,7 @@ curl -sfL https://get.k3s.io | sh -s - server \
   --node-ip=172.31.4.125
 ```
 
-**Why:** The `--vpn-auth` flag overrides `node-ip` settings, causing all traffic to route through Tailscale. This defeats the purpose of having fast VPC networking.
+**Why:** The `--vpn-auth` flag overrides `node-ip` settings and forces use of Tailscale IPs, causing the issues above.
 
 ### ❌ Don't Use Calico with Tailscale
 
@@ -722,6 +818,21 @@ Default CoreDNS forwards to `/etc/resolv.conf` which may point to:
 
 Always patch to use reliable upstream DNS (8.8.8.8, 1.1.1.1).
 
+### ❌ Don't Skip the Tailscale MTU Fix
+
+Default Tailscale MTU causes TLS handshake failures across clouds. Always set MTU to 1280:
+
+```bash
+sudo ip link set tailscale0 mtu 1280
+```
+
+And make it permanent with a systemd service (see Tailscale Configuration, Step 5).
+
+**Symptoms if skipped:**
+- `kubectl logs` returns "TLS handshake timeout"
+- `kubectl exec` fails intermittently
+- Pods appear unhealthy but you can't retrieve logs
+
 ---
 
 ## Quick Reference
@@ -743,11 +854,15 @@ Always patch to use reliable upstream DNS (8.8.8.8, 1.1.1.1).
 token: YOUR_SECURE_TOKEN
 
 # For workers only:
-# server: https://<CONTROL_PLANE_TAILSCALE_IP>:6443
+# AWS workers use VPC IP (same cloud as control plane):
+# server: https://172.31.4.125:6443
+#
+# HyperStack workers use PUBLIC IP (cross-cloud):
+# server: https://3.239.226.198:6443
 
 # Network - ADJUST THESE PER NODE
-node-ip: <VPC_IP>
-node-external-ip: <TAILSCALE_IP>
+node-ip: <VPC_IP>                 # Internal VPC IP for local traffic
+node-external-ip: <PUBLIC_IP>     # **PUBLIC IP** for WireGuard tunnels
 
 # For control plane only:
 # flannel-backend: wireguard-native
@@ -759,11 +874,13 @@ docker: true
 
 ### Important IPs to Document
 
-| Node | Role | VPC IP | Tailscale IP | Public IP |
-|------|------|--------|--------------|-----------|
-| inferx-control | Control Plane | 172.31.4.125 | 100.115.80.116 | 3.239.226.198 |
-| inferx-cpu-worker-1 | Worker | 172.31.3.85 | 100.115.6.104 | 3.216.23.173 |
-| ... | ... | ... | ... | ... |
+| Node | Role | VPC IP (node-ip) | Public IP (node-external-ip) | Tailscale IP (SSH only) |
+|------|------|------------------|------------------------------|------------------------|
+| inferx-control | Control Plane | 172.31.4.125 | 3.239.226.198 | 100.115.80.116 |
+| inferx-cpu-worker-1 | Worker | 172.31.3.85 | 3.216.23.173 | 100.115.6.104 |
+| gpu-workerx2 | GPU Worker | 10.0.1.231 | 185.216.21.197 | 100.106.125.92 |
+
+**Note:** Tailscale IPs are for SSH access only, NOT for K8s networking.
 
 ---
 

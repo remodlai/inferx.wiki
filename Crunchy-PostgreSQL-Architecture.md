@@ -80,8 +80,8 @@ This is the critical concept that enables high-performance hybrid cloud:
 - Should be the **fastest available network** (VPC IP)
 
 Examples:
-- AWS node: `<CONTROL_PLANE_VPC_IP>` (AWS VPC - fast to other AWS nodes)
-- HyperStack node: `<GPU_VPC_IP>` (HyperStack VPC - fast to other HyperStack nodes)
+- AWS node: `172.31.4.125` (AWS VPC - fast to other AWS nodes)
+- HyperStack node: `10.0.1.231` (HyperStack VPC - fast to other HyperStack nodes)
 
 **node-external-ip (External IP):**
 - Used for **cross-node pod communication** (via WireGuard tunnels)

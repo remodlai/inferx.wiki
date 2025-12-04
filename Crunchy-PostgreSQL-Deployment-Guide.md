@@ -35,9 +35,9 @@ kubectl get nodes -o custom-columns='NAME:.metadata.name,INTERNAL-IP:.status.add
 **What You Should See:**
 ```
 NAME                  INTERNAL-IP     EXTERNAL-IP
-gpu-workerx2          <GPU_VPC_IP>      <GPU_TAILSCALE_IP>
-inferx-control        <CONTROL_PLANE_VPC_IP>    <CONTROL_PLANE_TAILSCALE_IP>
-inferx-cpu-worker-1   <WORKER1_VPC_IP>     <WORKER1_TAILSCALE_IP>
+gpu-workerx2          10.0.1.231      100.106.125.92
+inferx-control        172.31.4.125    100.115.80.116
+inferx-cpu-worker-1   172.31.3.85     100.115.6.104
 ```
 
 **Critical Checks:**
@@ -197,7 +197,7 @@ This is **critical** and often overlooked. The VM ID changes when VMs are recrea
 Query the HyperStack API to get the current, active VM ID:
 
 ```bash
-curl -s -H "api_key: <YOUR_HYPERSTACK_API_KEY>" \
+curl -s -H "api_key: e6789ccb-2410-4be4-94df-7934fbc4a602" \
   https://infrahub-api.nexgencloud.com/v1/core/virtual-machines | \
   jq -r '.instances[] | select(.status=="ACTIVE") | {id, name, status}'
 ```
@@ -205,13 +205,13 @@ curl -s -H "api_key: <YOUR_HYPERSTACK_API_KEY>" \
 **Expected Output:**
 ```json
 {
-  "id": <CURRENT_VM_ID>,
+  "id": 454448,
   "name": "gpu-workerx2",
   "status": "ACTIVE"
 }
 ```
 
-Note the `id` field. In this example, it's <CURRENT_VM_ID>. Your ID will likely be different. **Do not hardcode this value** - always query the API.
+Note the `id` field. In this example, it's 454448. Your ID will likely be different. **Do not hardcode this value** - always query the API.
 
 **Step 2: Label the GPU Node**
 
@@ -224,11 +224,11 @@ Apply both labels:
 ```bash
 kubectl label node gpu-workerx2 \
   cloud=hyperstack \
-  hyperstack.cloud/instance-id=<CURRENT_VM_ID> \
+  hyperstack.cloud/instance-id=454448 \
   --overwrite
 ```
 
-Replace `<CURRENT_VM_ID>` with the actual ID from Step 1.
+Replace `454448` with the actual ID from Step 1.
 
 **Why --overwrite:**
 If the node was previously labeled with an old ID, `--overwrite` ensures we update to the current ID. Without it, kubectl will error if the label already exists.
@@ -252,8 +252,8 @@ helm install csi-hyperstack \
 
 The values file (`csi-hyperstack-values.yaml`) contains:
 - HyperStack API endpoint: `https://infrahub-api.nexgencloud.com/v1`
-- API key: `<YOUR_HYPERSTACK_API_KEY>`
-- Environment: `<YOUR_HYPERSTACK_ENVIRONMENT>` (this is NOT a Kubernetes cluster ID - it's the HyperStack environment name)
+- API key: `e6789ccb-2410-4be4-94df-7934fbc4a602`
+- Environment: `inferx-ev` (this is NOT a Kubernetes cluster ID - it's the HyperStack environment name)
 
 **Verify Installation:**
 ```bash
@@ -337,19 +337,19 @@ provisioner: hyperstack.csi.nexgencloud.com
 volumeBindingMode: WaitForFirstConsumer
 allowVolumeExpansion: true
 parameters:
-  environment: <YOUR_HYPERSTACK_ENVIRONMENT>
+  environment: inferx-ev
   type: Cloud-SSD
 EOF
 ```
 
 **Parameter Explanations:**
 
-**environment: <YOUR_HYPERSTACK_ENVIRONMENT>**
+**environment: inferx-ev**
 This is the HyperStack environment name (previously called "cluster ID" in older CSI versions). The CSI driver uses this to determine which HyperStack environment to provision volumes in. This is NOT a Kubernetes cluster identifier - it's specific to HyperStack's API.
 
 To find your environment name:
 ```bash
-curl -H "api_key: <YOUR_HYPERSTACK_API_KEY>" \
+curl -H "api_key: e6789ccb-2410-4be4-94df-7934fbc4a602" \
   https://infrahub-api.nexgencloud.com/v1/core/environments | \
   jq -r '.environments[] | select(.region=="CANADA-1") | .name'
 ```
@@ -454,7 +454,7 @@ aws iam create-policy \
 # Attach policy to user
 aws iam attach-user-policy \
   --user-name inferx-postgres-backup \
-  --policy-arn arn:aws:iam::<YOUR_AWS_ACCOUNT_ID>:policy/inferx-postgres-backup-policy
+  --policy-arn arn:aws:iam::592388987312:policy/inferx-postgres-backup-policy
 
 # Create access keys
 aws iam create-access-key --user-name inferx-postgres-backup
@@ -463,8 +463,8 @@ aws iam create-access-key --user-name inferx-postgres-backup
 **Create Kubernetes secret with credentials:**
 ```bash
 kubectl create secret generic pgo-s3-creds -n default \
-  --from-literal=aws-access-key-id=<YOUR_AWS_ACCESS_KEY_ID> \
-  --from-literal=aws-secret-access-key=<YOUR_AWS_SECRET_ACCESS_KEY>
+  --from-literal=aws-access-key-id=AKIAYT3JCTGYONPRIXP7 \
+  --from-literal=aws-secret-access-key=AL9WNtr+aeklxiTQNQ61jI4FNVPYTts0WClZJreR
 ```
 
 **Why namespace=default:**
@@ -604,7 +604,7 @@ First, confirm that volumes are actually attached and mounted:
 
 ```bash
 # SSH to GPU node
-ssh ubuntu@<GPU_TAILSCALE_IP>
+ssh ubuntu@100.106.125.92
 
 # Check for mounted volumes
 mount | grep pvc-
@@ -1193,7 +1193,7 @@ kubectl describe pod <stuck-pod> | grep FailedAttachVolume
 2. If you see "404 error":
 ```bash
 # Verify VM exists
-curl -H "api_key: <YOUR_HYPERSTACK_API_KEY>" \
+curl -H "api_key: e6789ccb-2410-4be4-94df-7934fbc4a602" \
   https://infrahub-api.nexgencloud.com/v1/core/virtual-machines | \
   jq -r '.instances[] | {id, name, status}'
 
@@ -1250,7 +1250,7 @@ aws ec2 describe-security-groups --group-ids <sg-id> --query 'SecurityGroups[0].
 
 **Symptom:**
 ```
-Error from server: Get "https://<GPU_TAILSCALE_IP>:10250/containerLogs/...": net/http: TLS handshake timeout
+Error from server: Get "https://100.106.125.92:10250/containerLogs/...": net/http: TLS handshake timeout
 ```
 
 **Root Cause:**
@@ -1259,7 +1259,7 @@ kubectl logs command connects to kubelet on the node via its external-ip (Tailsc
 **Workaround:**
 SSH directly to the node and use crictl:
 ```bash
-ssh ubuntu@<GPU_TAILSCALE_IP>
+ssh ubuntu@100.106.125.92
 
 # List containers
 sudo crictl ps | grep postgres
@@ -1270,7 +1270,7 @@ sudo crictl logs <container-id>
 
 **Or use node-local kubectl:**
 ```bash
-ssh ubuntu@<GPU_TAILSCALE_IP>
+ssh ubuntu@100.106.125.92
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 sudo kubectl logs <pod> -c database
 ```
@@ -1418,7 +1418,7 @@ kubectl exec <replica> -c database -- patronictl list | grep Lag
 
 **Fix Volume Permissions (HyperStack):**
 ```bash
-ssh ubuntu@<GPU_TAILSCALE_IP> 'sudo chown -R 26:26 /var/lib/kubelet/pods/*/volumes/kubernetes.io~csi/pvc-*/mount/'
+ssh ubuntu@100.106.125.92 'sudo chown -R 26:26 /var/lib/kubelet/pods/*/volumes/kubernetes.io~csi/pvc-*/mount/'
 kubectl delete pod -l postgres-operator.crunchydata.com/instance-set=hyperstack
 ```
 
