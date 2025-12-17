@@ -39,4 +39,10 @@ TBD...
 
 ## InferX fast cold start deep dive
 
-TBD...
+### Snapshot Performance Optimization
+
+InferX achieves sub-10 second cold starts through intelligent snapshot management and infrastructure optimization. Learn how ephemeral storage and hugepages reduce restore latency by 31%:
+
+- [Optimizing Snapshot Performance with Ephemeral Storage and Hugepages](Optimizing-Snapshot-Performance-with-Ephemeral-Storage-and-Hugepages.md) - Step-by-step implementation guide achieving 4.24 GB/s restore throughput
+- [Understanding Hugepages for GPU Workloads](Understanding-Hugepages-for-GPU-Workloads.md) - Deep dive into TLB overhead, virtual memory translation, and why hugepages matter for GPU DMA
+- [InferX Snapshot and Restore Configuration](InferX-Snapshot-and-restore-configuration.md) - Original snapshot system documentation (File/Mem/Blob modes)
